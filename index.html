@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luna Sonsaura</title>
+  <!-- Cargamos la librería de gráficos -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f9f6f7;
+      color: #333;
+      padding: 20px;
+    }
+    .container {
+      max-width: 600px;
+      background: white;
+      margin: 0 auto;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+    h1, h2 {
+      text-align: center;
+      color: #4a3b4e;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    input[type="date"], select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      box-sizing: border-box;
+    }
+    /* Estilos para las casillas de estado de ánimo */
+    .checkbox-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 10px;
+      background: #fdfafb;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #eee;
+    }
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: normal;
+      cursor: pointer;
+      background: white;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #ddd;
+      transition: all 0.2s;
+    }
+    .checkbox-label:hover {
+      background: #fff0f3;
+      border-color: #e05275;
+    }
+    .checkbox-label input {
+      cursor: pointer;
+    }
+    input[type="range"] {
+      width: 85%;
+      vertical-align: middle;
+    }
+    .val-display {
+      display: inline-block;
+      width: 10%;
+      text-align: center;
+      font-weight: bold;
+      color: #e05275;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #e05275;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background-color: #c44161;
+    }
+    .btn-danger {
+      background-color: #aaa;
+      margin-top: 30px;
+      font-size: 12px;
+      padding: 6px;
+    }
+    .btn-danger:hover {
+      background-color: #d9534f;
+    }
+    .chart-container {
+      position: relative;
+      margin: 20px 0;
+      height: 350px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>📊 Luna Sonsaura</h1>
+  
+  <form id="diaryForm">
+    <div class="form-group">
+      <label for="fecha">Fecha:</label>
+      <input type="date" id="fecha" required>
+    </div>
+
+    <div class="form-group">
+      <label for="fase">Fase del Ciclo:</label>
+      <select id="fase" required>
+        <option value="Menstruación">🩸 Menstruación</option>
+        <option value="Folicular">🌱 Folicular (Preovulatoria)</option>
+        <option value="Ovulatoria">✨ Ovulatoria</option>
+        <option value="Lútea">🍂 Lútea (Premenstrual)</option>
+      </select>
+    </div>
+
+    <!-- Selección múltiple de estado de ánimo -->
+    <div class="form-group">
+      <label>Estado de Ánimo (puedes marcar varios):</label>
+      <div class="checkbox-group">
+        <label class="checkbox-label"><input type="checkbox" name="animo" value="Pletórica">🤩 Pletórica</label>
+        <label class="checkbox-label"><input type="checkbox" name="animo" value="Contenta">🙂 Contenta</label>
+        <label class="checkbox-label"><input type="checkbox" name="animo" value="Indiferente">😐 Indiferente</label>
+        <label class="checkbox-label"><input type="checkbox" name="animo" value="Triste">😢 Triste</label>
+        <label class="checkbox-label"><input type="checkbox" name="animo" value="Cabreada">😡 Cabreada</label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="empoderamiento">Empoderamiento/Energía (1 al 5):</label>
+      <input type="range" id="empoderamiento" min="1" max="5" value="3">
+      <span class="val-display">3</span>
+    </div>
+
+    <div class="form-group">
+      <label for="sueno">Calidad del Sueño (1 al 5):</label>
+      <input type="range" id="sueno" min="1" max="5" value="3">
+      <span class="val-display">3</span>
+    </div>
+
+    <button type="submit">Guardar Día</button>
+  </form>
+
+  <hr>
+
+  <h2>📈 Visualizar Patrones</h2>
+  
+  <div class="form-group">
+    <label for="filtroMes">Seleccionar periodo:</label>
+    <select id="filtroMes">
+      <option value="todos">Ver total (Media de 3 meses)</option>
+      <option value="mes1">Mes 1 (Primeros 30 días)</option>
+      <option value="mes2">Mes 2 (Días 31 al 60)</option>
+      <option value="mes3">Mes 3 (Días 61 al 90)</option>
+    </select>
+  </div>
+
+  <div class="chart-container">
+    <canvas id="chartPatrones"></canvas>
+  </div>
+  
+  <button id="btnBorrar" class="btn-danger">Borrar todos los datos</button>
+</div>
+
+<script>
+// Establecer la fecha de hoy por defecto
+document.getElementById('fecha').valueAsDate = new Date();
+
+// Animación visual para los deslizadores (sliders)
+document.querySelectorAll('input[type="range"]').forEach(input => {
+  input.addEventListener('input', (e) => {
+    e.target.nextElementSibling.innerText = e.target.value;
+  });
+});
+
+const form = document.getElementById('diaryForm');
+const filtroMes = document.getElementById('filtroMes');
+let miGrafico;
+
+// Al enviar el formulario
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  
+  const animosSeleccionados = [];
+  document.querySelectorAll('input[name="animo"]:checked').forEach(checkbox => {
+    animosSeleccionados.push(checkbox.value);
+  });
+  
+  const nuevoRegistro = {
+    fecha: document.getElementById('fecha').value,
+    fase: document.getElementById('fase').value,
+    animo: animosSeleccionados,
+    empoderamiento: parseInt(document.getElementById('empoderamiento').value),
+    sueno: parseInt(document.getElementById('sueno').value),
+    timestamp: new Date(document.getElementById('fecha').value).getTime()
+  };
+
+  let datos = JSON.parse(localStorage.getItem('registrosCiclo')) || [];
+  datos.push(nuevoRegistro);
+  
+  datos.sort((a, b) => a.timestamp - b.timestamp);
+  localStorage.setItem('registrosCiclo', JSON.stringify(datos));
+  
+  alert('¡Día guardado con éxito! 🎉');
+  
+  document.querySelectorAll('input[name="animo"]').forEach(cb => cb.checked = false);
+  actualizarGrafico();
+});
+
+filtroMes.addEventListener('change', actualizarGrafico);
+
+function actualizarGrafico() {
+  let datos = JSON.parse(localStorage.getItem('registrosCiclo')) || [];
+  const filtroSeleccionado = filtroMes.value;
+
+  if (datos.length > 0 && filtroSeleccionado !== 'todos') {
+    const primerDiaTime = datos[0].timestamp;
+    const unDiaEnMs = 24 * 60 * 60 * 1000;
+
+    datos = datos.filter(reg => {
+      const diasTranscurridos = (reg.timestamp - primerDiaTime) / unDiaEnMs;
+      
+      if (filtroSeleccionado === 'mes1') {
+        return diasTranscurridos >= 0 && diasTranscurridos < 30;
+      } else if (filtroSeleccionado === 'mes2') {
+        return diasTranscurridos >= 30 && diasTranscurridos < 60;
+      } else if (filtroSeleccionado === 'mes3') {
+        return diasTranscurridos >= 60 && diasTranscurridos < 90;
+      }
+      return true;
+    });
+  }
+
+  const fases = ["Menstruación", "Folicular", "Ovulatoria", "Lútea"];
+  
+  const acumulado = {};
+  fases.forEach(f => {
+    acumulado[f] = {
+      Pletórica: 0, Contenta: 0, Indiferente: 0, Triste: 0, Cabreada: 0,
+      empoderamiento: 0, sueno: 0, totalDias: 0
+    };
+  });
+
+  datos.forEach(reg => {
+    if(acumulado[reg.fase]) {
+      acumulado[reg.fase].totalDias += 1;
+      acumulado[reg.fase].empoderamiento += reg.empoderamiento;
+      acumulado[reg.fase].sueno += reg.sueno;
+      
+      if (Array.isArray(reg.animo)) {
+        reg.animo.forEach(emocion => {
+          if (acumulado[reg.fase].hasOwnProperty(emocion)) {
+            acumulado[reg.fase][emocion] += 1;
+          }
+        });
+      }
+    }
+  });
+
+  const counts = { Pletórica: [], Contenta: [], Indiferente: [], Triste: [], Cabreada: [] };
+  const medias = { empoderamiento: [], sueno: [] };
+
+  fases.forEach(f => {
+    const t = acumulado[f].totalDias || 1;
+    
+    counts.Pletórica.push(acumulado[f].Pletórica);
+    counts.Contenta.push(acumulado[f].Contenta);
+    counts.Indiferente.push(acumulado[f].Indiferente);
+    counts.Triste.push(acumulado[f].Triste);
+    counts.Cabreada.push(acumulado[f].Cabreada);
+    
+    medias.empoderamiento.push(acumulado[f].totalDias ? (acumulado[f].empoderamiento / t).toFixed(1) : 0);
+    medias.sueno.push(acumulado[f].totalDias ? (acumulado[f].sueno / t).toFixed(1) : 0);
+  });
+
+  if (miGrafico) miGrafico.destroy();
+  const ctx = document.getElementById('chartPatrones').getContext('2d');
+  
+  miGrafico = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: fases,
+      datasets: [
+        { label: '🤩 Pletórica (veces)', data: counts.Pletórica, backgroundColor: '#ffb3ba' },
+        { label: '🙂 Contenta (veces)', data: counts.Contenta, backgroundColor: '#ffdfba' },
+        { label: '😐 Indiferente (veces)', data: counts.Indiferente, backgroundColor: '#ffffba' },
+        { label: '😢 Triste (veces)', data: counts.Triste, backgroundColor: '#baffc9' },
+        { label: '😡 Cabreada (veces)', data: counts.Cabreada, backgroundColor: '#ffabab' },
+        { label: '⚡ Empoderamiento (media)', data: medias.empoderamiento, backgroundColor: '#bae1ff', borderDash: [5, 5], type: 'line', fill: false, borderColor: '#55a8de' },
+        { label: '😴 Sueño (media)', data: medias.sueno, backgroundColor: '#e8bae0', borderDash: [5, 5], type: 'line', fill: false, borderColor: '#b56fa7' }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: { 
+        y: { 
+          beginAtZero: true,
+          title: { display: true, text: 'Cantidad de veces / Nota media (1-5)' }
+        } 
+      }
+    }
+  });
+}
+
+document.getElementById('btnBorrar').addEventListener('click', () => {
+  if(confirm('¿Seguro que quieres borrar todos tus datos acumulados?')) {
+    localStorage.removeItem('registrosCiclo');
+    actualizarGrafico();
+  }
+});
+
+actualizarGrafico();
+</script>
+</body>
+</html>
